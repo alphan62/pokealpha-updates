@@ -1,9 +1,14 @@
-# PokeAlpha – Updates
+# PokeAlpha Titanium · © ALPHANTECH
 
-Hier liegen ausschließlich die Installationsdateien von **PokeAlpha** (macOS `.dmg` und Windows Setup `.exe`).
-PokeAlpha prüft diese Seite automatisch und installiert neue Versionen mit einem Klick („Jetzt updaten“).
+🌐 **Offizielle Produkt- & Download-Seite:** **[https://alphan62.github.io/pokealpha-updates/](https://alphan62.github.io/pokealpha-updates/)**
 
-- **Windows:** `PokeAlpha-Setup-….exe` herunterladen und doppelklicken.
-- **macOS:** `PokeAlpha-….dmg` herunterladen, öffnen und **PokeAlpha** in den Ordner „Programme“ ziehen.
+📦 **Direkter Installer-Download:** **[Neuestes Release herunterladen](https://github.com/alphan62/pokealpha-updates/releases/latest)**
 
-© ALPHANTECH
+---
+
+### Installation & 1-Klick-Update
+- **Bereits installiert?** Öffne PokeAlpha → **Softwareupdate** → **„Jetzt installieren & neu starten“**.
+- **Windows (x64):** `PokeAlpha-Setup-….exe` herunterladen und starten.
+- **macOS (Apple Silicon & Intel Universal):** `PokeAlpha-….dmg` öffnen und **PokeAlpha** in „Programme“ ziehen.
+
+© **ALPHANTECH** (FakturAlpha · CamerAlpha · PokeAlpha)
