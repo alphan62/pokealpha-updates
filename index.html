@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PokeAlpha Titanium · Autonome iPhone-Intelligenz für Pokémon GO · ALPHANTECH</title>
+  <meta name="description" content="PokeAlpha by ALPHANTECH – Die räumliche Desktop-Suite für macOS & Windows. Vision-KI Autopilot, 2× Boost-Quests, Nachtpausen-Trophäen-Scanner & Live Titanium iPhone-Spiegel.">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #03060d;
+      --glass: rgba(14, 21, 38, 0.62);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-hi: rgba(255, 255, 255, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --blue: #0a84ff;
+      --indigo: #6366f1;
+      --green: #30d158;
+      --violet: #a78bfa;
+      --grad: linear-gradient(135deg, #0a84ff 0%, #6366f1 52%, #38bdf8 100%);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI Variable", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .aurora {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .aurora i {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(130px);
+      opacity: 0.36;
+    }
+    .aurora .a1 { width: 720px; height: 720px; top: -240px; left: -160px; background: radial-gradient(circle, #0a84ff, transparent 70%); }
+    .aurora .a2 { width: 760px; height: 760px; top: 8%; right: -220px; background: radial-gradient(circle, #6366f1, transparent 70%); }
+    .aurora .a3 { width: 640px; height: 640px; bottom: -260px; left: 26%; background: radial-gradient(circle, #22d3ee, transparent 70%); opacity: 0.22; }
+
+    /* Sticky Apple Glass Nav */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(28px) saturate(1.8);
+      background: rgba(3, 6, 13, 0.72);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .nav-in {
+      max-width: 1180px;
+      margin: 0 auto;
+      height: 58px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: #fff;
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.025em;
+    }
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(145deg, #0f1b33, #070d1c);
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 20px -6px rgba(10, 132, 255, 0.7);
+    }
+    .brand-badge svg { width: 20px; height: 20px; }
+    .brand small {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      color: var(--cyan);
+      margin-left: 4px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .nav-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: #fff; }
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: var(--grad);
+      color: #fff !important;
+      font-weight: 600;
+      font-size: 13.5px;
+      text-decoration: none;
+      border: 0;
+      box-shadow: 0 12px 30px -10px rgba(10, 132, 255, 0.85), 0 1px 0 rgba(255, 255, 255, 0.35) inset;
+      transition: transform 0.2s var(--spring), box-shadow 0.2s;
+      cursor: pointer;
+    }
+    .btn-pill:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 38px -10px rgba(10, 132, 255, 1), 0 1px 0 rgba(255, 255, 255, 0.45) inset;
+    }
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid var(--border-hi);
+      color: #f8fafc;
+      font-weight: 600;
+      font-size: 14.5px;
+      text-decoration: none;
+      transition: all 0.2s var(--spring);
+    }
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(125, 211, 252, 0.6);
+      transform: translateY(-2px);
+    }
+
+    main { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 0 24px 96px; }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 76px 0 46px;
+    }
+    .eyebrow-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 15px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      color: #bae6fd;
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: 0.04em;
+      margin-bottom: 22px;
+    }
+    .hero h1 {
+      margin: 0 auto;
+      max-width: 900px;
+      font-size: clamp(40px, 6.2vw, 74px);
+      line-height: 1.04;
+      font-weight: 780;
+      letter-spacing: -0.04em;
+      background: linear-gradient(180deg, #ffffff 30%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero h1 span {
+      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 55%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      margin: 22px auto 34px;
+      max-width: 670px;
+      font-size: clamp(16px, 2vw, 19.5px);
+      color: #94a3b8;
+      font-weight: 450;
+    }
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .cta-row .btn-pill { padding: 14px 28px; font-size: 15px; }
+    .meta-note {
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: #64748b;
+    }
+
+    /* Interactive 3D App Stage */
+    .stage-wrap {
+      perspective: 1400px;
+      margin: 46px auto 84px;
+    }
+    .app-window {
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(22, 32, 58, 0.78), rgba(8, 13, 26, 0.92));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.2) inset,
+        0 50px 120px -25px rgba(0, 0, 0, 0.95),
+        0 0 90px -25px rgba(10, 132, 255, 0.35);
+      overflow: hidden;
+      transition: transform 0.35s var(--spring);
+    }
+    .win-bar {
+      height: 40px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(4, 8, 18, 0.75);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .dots { display: flex; gap: 7px; }
+    .dots i { width: 11px; height: 11px; border-radius: 50%; display: block; }
+    .dots i:nth-child(1) { background: #ff5f57; }
+    .dots i:nth-child(2) { background: #febc2e; }
+    .dots i:nth-child(3) { background: #28c840; }
+
+    .win-body {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 20px;
+      padding: 24px;
+      align-items: center;
+    }
+    .mock-left { display: grid; gap: 16px; }
+    .mock-card {
+      padding: 20px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+    }
+    .rings-demo {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .rings-demo svg { width: 118px; height: 118px; transform: rotate(-90deg); flex: none; }
+    .rd-stats { display: grid; gap: 10px; text-align: left; }
+    .rd-stats b { font-size: 21px; letter-spacing: -0.02em; }
+    .rd-stats small { display: block; font-size: 11.5px; color: var(--muted); }
+    .tag-up {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(48, 209, 88, 0.16);
+      color: #86efac;
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+
+    .mini-vault {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .mv-mon {
+      padding: 12px;
+      border-radius: 16px;
+      background: radial-gradient(80% 90% at 50% 20%, rgba(56, 189, 248, 0.16), rgba(255, 255, 255, 0.02));
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      text-align: center;
+    }
+    .mv-mon img { width: 68px; height: 68px; object-fit: contain; filter: drop-shadow(0 10px 14px rgba(0,0,0,0.6)); }
+    .mv-mon b { display: block; font-size: 12.5px; margin-top: 4px; }
+    .mv-mon span { font-size: 10.5px; color: #7dd3fc; font-weight: 700; }
+
+    /* Titanium iPhone Mock */
+    .mock-phone {
+      width: 248px;
+      margin: 0 auto;
+      padding: 9px;
+      border-radius: 42px;
+      background: linear-gradient(145deg, #7c8594 0%, #222936 40%, #525c6d 85%, #1d2430 100%);
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.32) inset, 0 28px 60px -14px rgba(0,0,0,0.9);
+    }
+    .mp-screen {
+      border-radius: 34px;
+      background: linear-gradient(180deg, #071936 0%, #092344 50%, #051326 100%);
+      padding: 14px 14px 18px;
+      position: relative;
+      min-height: 410px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .mp-island {
+      margin: 0 auto;
+      padding: 5px 14px;
+      border-radius: 99px;
+      background: #000;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 10px;
+      font-weight: 600;
+      color: #bae6fd;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mp-radar {
+      width: 124px;
+      height: 124px;
+      margin: 26px auto;
+      border-radius: 50%;
+      border: 1.5px solid rgba(56, 189, 248, 0.35);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .mp-radar::before {
+      content: "";
+      position: absolute;
+      inset: -18px;
+      border-radius: 50%;
+      border: 1px dashed rgba(56, 189, 248, 0.25);
+      animation: spin 18s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .mp-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 24px #38bdf8;
+    }
+    .mp-hud {
+      padding: 11px 12px;
+      border-radius: 16px;
+      background: rgba(6, 11, 24, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      text-align: left;
+      font-size: 11px;
+    }
+    .mp-hud b { display: block; color: #fff; font-size: 12px; margin-top: 2px; }
+
+    /* Bento Features */
+    .sec-head {
+      text-align: center;
+      margin-bottom: 42px;
+    }
+    .sec-head h2 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 4vw, 44px);
+      letter-spacing: -0.03em;
+    }
+    .sec-head p { margin: 0 auto; max-width: 600px; color: var(--muted); font-size: 16px; }
+
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 86px;
+    }
+    .b-card {
+      padding: 28px;
+      border-radius: 26px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.055), rgba(255,255,255,0.015)), var(--glass);
+      border: 1px solid var(--border);
+      transition: transform 0.25s var(--spring), border-color 0.25s;
+    }
+    .b-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(125, 211, 252, 0.45);
+    }
+    .b-card.wide { grid-column: span 2; }
+    .b-ic {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: rgba(10, 132, 255, 0.16);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      color: #7dd3fc;
+      display: grid;
+      place-items: center;
+      margin-bottom: 16px;
+    }
+    .b-ic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; }
+    .b-card h3 { margin: 0 0 8px; font-size: 19px; letter-spacing: -0.02em; }
+    .b-card p { margin: 0; color: var(--muted); font-size: 14.2px; }
+
+    /* Download Box */
+    .dl-box {
+      padding: 48px 36px;
+      border-radius: 32px;
+      text-align: center;
+      background: radial-gradient(90% 130% at 50% 0%, rgba(10, 132, 255, 0.22), rgba(99, 102, 241, 0.08) 55%, rgba(10, 16, 30, 0.9));
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      box-shadow: 0 40px 90px -25px rgba(0, 0, 0, 0.9);
+    }
+    .dl-box h2 { margin: 0 0 10px; font-size: clamp(28px, 3.8vw, 40px); letter-spacing: -0.03em; }
+    .dl-box p { margin: 0 auto 28px; max-width: 580px; color: #cbd5e1; }
+
+    footer {
+      text-align: center;
+      padding: 32px 24px 48px;
+      border-top: 1px solid var(--border);
+      color: #64748b;
+      font-size: 13px;
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (max-width: 920px) {
+      .win-body, .bento { grid-template-columns: 1fr; }
+      .b-card.wide { grid-column: span 1; }
+      .nav-links a:not(.btn-pill) { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true">
+    <i class="a1"></i><i class="a2"></i><i class="a3"></i>
+  </div>
+
+  <header class="nav">
+    <div class="nav-in">
+      <a href="#" class="brand">
+        <span class="brand-badge">
+          <svg viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="24" stroke="#38bdf8" stroke-width="4.5"/>
+            <path d="M8 32h15m18 0h15" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
+            <circle cx="32" cy="32" r="8" fill="#0a84ff" stroke="#fff" stroke-width="3.5"/>
+          </svg>
+        </span>
+        <span>PokeAlpha <small>ALPHANTECH</small></span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Technologie</a>
+        <a href="#privacy">Zero-Cloud</a>
+        <a href="#download" class="btn-pill">Jetzt laden</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="eyebrow-chip" id="verChip">✦ PokeAlpha Titanium · macOS &amp; Windows</div>
+      <h1>Dein iPhone spielt.<br><span>Du sammelst Legenden.</span></h1>
+      <p>Die autonome Vision-KI Desktop-Suite für Pokémon GO. Zündet 2× Boosts vor Quests &amp; GO Pass, gewinnt Legendäre Raids, scannt nachts deine neuen 100 % Hundos und meldet sich stündlich auf deinem Smartphone.</p>
+      <div class="cta-row">
+        <a class="btn-pill" id="btnHeroWin" href="https://github.com/alphan62/pokealpha-updates/releases/latest">
+          ⬇ Für Windows laden (.exe)
+        </a>
+        <a class="btn-ghost" id="btnHeroMac" href="https://github.com/alphan62/pokealpha-updates/releases/latest">
+           Für macOS laden (.dmg)
+        </a>
+      </div>
+      <div class="meta-note" id="releaseMeta">Offizieller ALPHANTECH Release-Kanal · Integriertes 1-Klick-Softwareupdate</div>
+    </section>
+
+    <!-- Interaktives VisionOS App-Showcase -->
+    <div class="stage-wrap">
+      <div class="app-window" id="appStage">
+        <div class="win-bar">
+          <div class="dots"><i></i><i></i><i></i></div>
+          <span>PokeAlpha Titanium · Cockpit &amp; Live-Mirror</span>
+          <span>⌘K Spotlight</span>
+        </div>
+        <div class="win-body">
+          <div class="mock-left">
+            <div class="mock-card rings-demo">
+              <svg viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="9"/>
+                <circle cx="60" cy="60" r="36" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="9"/>
+                <circle cx="60" cy="60" r="24" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="9"/>
+                <circle cx="60" cy="60" r="48" fill="none" stroke="#38bdf8" stroke-width="9" stroke-linecap="round" stroke-dasharray="301" stroke-dashoffset="42"/>
+                <circle cx="60" cy="60" r="36" fill="none" stroke="#30d158" stroke-width="9" stroke-linecap="round" stroke-dasharray="226" stroke-dashoffset="18"/>
+                <circle cx="60" cy="60" r="24" fill="none" stroke="#a78bfa" stroke-width="9" stroke-linecap="round" stroke-dasharray="150" stroke-dashoffset="26"/>
+              </svg>
+              <div class="rd-stats">
+                <div>
+                  <small>Fänge der letzten 24 Stunden</small>
+                  <b>1.842 Pokémon <span class="tag-up">+24 % vs. Vortag</span></b>
+                </div>
+                <div>
+                  <small>Arenen &amp; Münz-Tresor</small>
+                  <b>10 / 10 Arenen · +50 PokéCoins täglich</b>
+                </div>
+                <div>
+                  <small>Aktive Mission</small>
+                  <b style="color:#7dd3fc;font-size:14.5px">🎯 GO Pass &amp; Daily Quests · 2× Glücks-Ei aktiv</b>
+                </div>
+              </div>
+            </div>
+
+            <div class="mini-vault">
+              <div class="mv-mon">
+                <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/384.png" alt="Shiny Rayquaza">
+                <b>✨ Rayquaza</b>
+                <span>100 % IV · WP 4.336</span>
+              </div>
+              <div class="mv-mon">
+                <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png" alt="Mewtu">
+                <b>Mewtu</b>
+                <span>100 % IV · WP 4.724</span>
+              </div>
+              <div class="mv-mon">
+                <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/448.png" alt="Shiny Lucario">
+                <b>✨ Lucario</b>
+                <span>100 % IV · WP 3.056</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mock-phone">
+            <div class="mp-screen">
+              <div style="text-align:center">
+                <span class="mp-island">● Vollgas 24/7 · NYC</span>
+              </div>
+              <div class="mp-radar"><div class="mp-dot"></div></div>
+              <div class="mp-hud">
+                <span style="color:#7dd3fc;font-weight:700">NACHT-SCANNER SYNC ✓</span>
+                <b>+14 neue Hundos &amp; Shinies erkannt</b>
+                <span style="color:#94a3b8">Bryant Park · 9.0 km/h · VIP Gold</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bento Technologie-Grid -->
+    <section id="features">
+      <div class="sec-head">
+        <h2>Entwickelt wie ein Instrument aus Cupertino.</h2>
+        <p>Jedes Detail von PokeAlpha nimmt dir Routinearbeit ab und maximiert EP, Sternenstaub und seltene 100 %-Fänge vollautomatisch.</p>
+      </div>
+
+      <div class="bento">
+        <article class="b-card wide">
+          <div class="b-ic"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+          <h3>Aktiver Quest-Solver mit 2× Glücks-Ei &amp; Sternenstück</h3>
+          <p>Sobald keine Legendären Raids laufen, öffnet PokeAlpha selbstständig Daily-, Event-, Spezialforschung sowie den GO Pass, aktiviert zuvor Glücks-Ei und Sternenstück für doppelte Belohnungen und löst offene Aufgaben aktiv beim Sammeln.</p>
+        </article>
+
+        <article class="b-card">
+          <div class="b-ic"><svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></div>
+          <h3>Nachtpausen-Box-Scanner</h3>
+          <p>Während der natürlichen 3–4-stündigen Nachtpause prüft PokeAlpha deine Pokémon-Box per nativer Apple-Vision-/Windows-OCR und ergänzt neue Hundos &amp; Shinies automatisch in deiner Vitrine.</p>
+        </article>
+
+        <article class="b-card">
+          <div class="b-ic"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+          <h3>Stündlicher Handy-Puls (24h)</h3>
+          <p>Pünktlich zu jeder vollen Stunde erhältst du per Push auf dein Handy: gefangene Pokémon, erledigte Raids, Quests und deinen PokéCoin-Stand – immer im Vergleich zu vor 24 Stunden.</p>
+        </article>
+
+        <article class="b-card" id="privacy">
+          <div class="b-ic"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><circle cx="12" cy="20" r="1.5"/></svg></div>
+          <h3>AirDrop-artiger WLAN-Scanner</h3>
+          <p>Keine komplizierte Einrichtung: PokeAlpha findet dein iPhone mit TrollVNC &amp; OpenSSH in unter 2 Sekunden im Heimnetz. 100 % lokal – null Zugangsdaten in fremden Clouds.</p>
+        </article>
+
+        <article class="b-card">
+          <div class="b-ic"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>
+          <h3>1-Klick-Softwareupdate</h3>
+          <p>Neue Funktionen und Verbesserungen installierst du direkt in PokeAlpha unter „Softwareupdate“ mit einem einzigen Klick – auf Windows und macOS.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Download CTA -->
+    <section class="dl-box" id="download">
+      <h2>Bereit für PokeAlpha Titanium?</h2>
+      <p>Lade den offiziellen Installer für dein System herunter. Die Python-3.12-Vision-Engine richtet sich beim ersten Start vollautomatisch ein.</p>
+      <div class="cta-row">
+        <a class="btn-pill" id="btnDlWin" href="https://github.com/alphan62/pokealpha-updates/releases/latest">⬇ Windows Installer (.exe)</a>
+        <a class="btn-ghost" id="btnDlMac" href="https://github.com/alphan62/pokealpha-updates/releases/latest"> macOS Universal (.dmg)</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © ALPHANTECH · PokeAlpha gehört zur ALPHANTECH Software-Familie (FakturAlpha · CamerAlpha · PokeAlpha).
+  </footer>
+
+  <script>
+    // Subtiler 3D-Tilt auf dem Hero-Cockpit
+    const stage = document.getElementById('appStage');
+    document.addEventListener('pointermove', (e) => {
+      if (window.innerWidth < 960) return;
+      const rx = ((e.clientY / window.innerHeight) - 0.5) * -5;
+      const ry = ((e.clientX / window.innerWidth) - 0.5) * 6;
+      stage.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    }, { passive: true });
+
+    // Live GitHub Release Links abrufen
+    fetch('https://api.github.com/repos/alphan62/pokealpha-updates/releases/latest')
+      .then((r) => r.ok ? r.json() : null)
+      .then((rel) => {
+        if (!rel) return;
+        const ver = rel.tag_name || 'v1.1.0';
+        document.getElementById('verChip').textContent = `✦ PokeAlpha ${ver} Titanium · macOS & Windows`;
+        const assets = rel.assets || [];
+        const win = assets.find((a) => /\.exe$/i.test(a.name));
+        const mac = assets.find((a) => /\.dmg$/i.test(a.name));
+        if (win) {
+          const mb = Math.round(win.size / 1048576);
+          ['btnHeroWin', 'btnDlWin'].forEach((id) => {
+            const el = document.getElementById(id);
+            el.href = win.browser_download_url;
+            el.textContent = `⬇ Für Windows laden (${ver} · ${mb} MB)`;
+          });
+        }
+        if (mac) {
+          const mb = Math.round(mac.size / 1048576);
+          ['btnHeroMac', 'btnDlMac'].forEach((id) => {
+            const el = document.getElementById(id);
+            el.href = mac.browser_download_url;
+            el.textContent = ` Für macOS laden (${ver} · ${mb} MB)`;
+          });
+        }
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>
