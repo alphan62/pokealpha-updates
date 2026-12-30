@@ -466,7 +466,7 @@
       <h1>Dein iPhone spielt.<br><span>Du sammelst Legenden.</span></h1>
       <p>Die autonome Vision-KI Desktop-Suite für Pokémon GO. Zündet 2× Boosts vor Quests &amp; GO Pass, gewinnt Legendäre Raids, scannt nachts deine neuen 100 % Hundos und meldet sich stündlich auf deinem Smartphone.</p>
       <div class="cta-row">
-        <a class="btn-pill" id="btnHeroWin" href="https://github.com/alphan62/pokealpha-updates/releases/latest">
+        <a class="btn-pill" id="btnHeroWin" href="https://github.com/alphan62/pokealpha-updates/releases/download/v1.4.1/PokeAlpha-Setup-1.4.1.exe">
           ⬇ Für Windows laden (.exe)
         </a>
         <a class="btn-ghost" id="btnHeroMac" href="https://github.com/alphan62/pokealpha-updates/releases/latest">
@@ -598,7 +598,7 @@
       <h2>Bereit für PokeAlpha Titanium?</h2>
       <p>Lade den offiziellen Installer für dein System herunter. Die Python-3.12-Vision-Engine richtet sich beim ersten Start vollautomatisch ein.</p>
       <div class="cta-row">
-        <a class="btn-pill" id="btnDlWin" href="https://github.com/alphan62/pokealpha-updates/releases/latest">⬇ Windows Installer (.exe)</a>
+        <a class="btn-pill" id="btnDlWin" href="https://github.com/alphan62/pokealpha-updates/releases/download/v1.4.1/PokeAlpha-Setup-1.4.1.exe">⬇ Windows Installer (.exe)</a>
         <a class="btn-ghost" id="btnDlMac" href="https://github.com/alphan62/pokealpha-updates/releases/latest"> macOS Universal (.dmg)</a>
       </div>
     </section>
@@ -619,29 +619,45 @@
     }, { passive: true });
 
     // Live GitHub Release Links abrufen
-    fetch('https://api.github.com/repos/alphan62/pokealpha-updates/releases/latest')
+    fetch('https://api.github.com/repos/alphan62/pokealpha-updates/releases?per_page=10')
       .then((r) => r.ok ? r.json() : null)
-      .then((rel) => {
-        if (!rel) return;
-        const ver = rel.tag_name || 'v1.1.0';
-        document.getElementById('verChip').textContent = `✦ PokeAlpha ${ver} Titanium · macOS & Windows`;
-        const assets = rel.assets || [];
-        const win = assets.find((a) => /\.exe$/i.test(a.name));
-        const mac = assets.find((a) => /\.dmg$/i.test(a.name));
-        if (win) {
-          const mb = Math.round(win.size / 1048576);
+      .then((list) => {
+        if (!Array.isArray(list) || !list.length) return;
+        let winAsset = null, winVer = '';
+        let macAsset = null, macVer = '';
+        for (const rel of list) {
+          if (rel.draft) continue;
+          const assets = rel.assets || [];
+          if (!winAsset) {
+            const w = assets.find((a) => /\.exe$/i.test(a.name));
+            if (w) { winAsset = w; winVer = rel.tag_name || ''; }
+          }
+          if (!macAsset) {
+            const m = assets.find((a) => /\.dmg$/i.test(a.name));
+            if (m) { macAsset = m; macVer = rel.tag_name || ''; }
+          }
+        }
+        const topVer = winVer || macVer || list[0].tag_name || 'v1.4.1';
+        const chip = document.getElementById('verChip');
+        if (chip) chip.textContent = `✦ PokeAlpha ${topVer} Titanium · macOS & Windows`;
+        if (winAsset) {
+          const mb = Math.round(winAsset.size / 1048576);
           ['btnHeroWin', 'btnDlWin'].forEach((id) => {
             const el = document.getElementById(id);
-            el.href = win.browser_download_url;
-            el.textContent = `⬇ Für Windows laden (${ver} · ${mb} MB)`;
+            if (el) {
+              el.href = winAsset.browser_download_url;
+              el.textContent = `⬇ Für Windows laden (${winVer} · ${mb} MB)`;
+            }
           });
         }
-        if (mac) {
-          const mb = Math.round(mac.size / 1048576);
+        if (macAsset) {
+          const mb = Math.round(macAsset.size / 1048576);
           ['btnHeroMac', 'btnDlMac'].forEach((id) => {
             const el = document.getElementById(id);
-            el.href = mac.browser_download_url;
-            el.textContent = ` Für macOS laden (${ver} · ${mb} MB)`;
+            if (el) {
+              el.href = macAsset.browser_download_url;
+              el.textContent = ` Für macOS laden (${macVer} · ${mb} MB)`;
+            }
           });
         }
       })
